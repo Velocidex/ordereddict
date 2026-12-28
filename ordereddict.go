@@ -160,9 +160,10 @@ func (self *Dict) Delete(key string) {
 	self.Lock()
 	defer self.Unlock()
 
-	idx, pres := self.store[self.getKey(key)]
+	norm_key := self.getKey(key)
+	idx, pres := self.store[norm_key]
 	if pres {
-		delete(self.store, key)
+		delete(self.store, norm_key)
 
 		// Mark the item as deleted
 		self.items[idx].Value = &Deleted
