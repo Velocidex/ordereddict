@@ -640,7 +640,8 @@ func handledelim(token json.Token, dec *json.Decoder) (res interface{}, err erro
 // Preserve key order when marshalling to JSON.
 func (self *Dict) MarshalJSON() ([]byte, error) {
 	buf := &bytes.Buffer{}
-	buf.Write([]byte("{"))
+	buf.WriteByte('{')
+	wrote := false
 	for _, item := range self.Items() {
 
 		// add key
@@ -655,21 +656,21 @@ func (self *Dict) MarshalJSON() ([]byte, error) {
 			continue
 		}
 
+		if wrote {
+			buf.WriteByte(',')
+		}
 		buf.Write(kEscaped)
-		buf.Write([]byte(":"))
+		buf.WriteByte(':')
 
 		vBytes, err := json.Marshal(item.Value)
 		if err == nil {
 			buf.Write(vBytes)
-			buf.Write([]byte(","))
 		} else {
-			buf.Write([]byte("null,"))
+			buf.WriteString("null")
 		}
+		wrote = true
 	}
-	if len(self.store) > 0 {
-		buf.Truncate(buf.Len() - 1)
-	}
-	buf.Write([]byte("}"))
+	buf.WriteByte('}')
 	return buf.Bytes(), nil
 }
 
